@@ -3,9 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
-  {{ if site.Params.preview }}<meta name="robots" content="noindex,nofollow">
-  {{ else }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
+  {{ partial "seo.html" . }}
   <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ "feed.xml" | relURL }}">
   {{ with .OutputFormats.Get "markdown" -}}
   <link rel="alternate" type="text/markdown" href="{{ .RelPermalink }}">
@@ -13,7 +11,7 @@
   <style>{{ (resources.Get "style.css").Content | safeCSS }}</style>
 </head>
 <body>
-  {{ if not .IsHome }}<header><a href="{{ "index.html" | relURL }}">← {{ site.Title }}</a></header>{{ end }}
+  {{ if not .IsHome }}<header><a href="{{ if site.Params.preview }}{{ "index.html" | relURL }}{{ else }}{{ site.Home.RelPermalink }}{{ end }}">← {{ site.Title }}</a></header>{{ end }}
   <main>{{ block "main" . }}{{ end }}</main>
 </body>
 </html>

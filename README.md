@@ -33,3 +33,9 @@ Commit your reviewed source changes on `master` and run `git push`. GitHub Actio
 - [Website](https://harshsingh.dev/)
 - [RSS](https://harshsingh.dev/feed.xml)
 - [For Agents](https://harshsingh.dev/llms.txt)
+
+## Search indexing
+
+The production build includes `robots.txt`, an XML sitemap, canonical HTML URLs, page descriptions, and structured data for the author and published articles. Each post can specify a short `description` in its front matter.
+
+Verify the domain in [Google Search Console](https://search.google.com/search-console/) and submit `https://harshsingh.dev/sitemap.xml`. Use URL Inspection for the homepage or an important new post. Search engines control the timing and whether a page is indexed.

@@ -7,6 +7,8 @@ from html.parser import HTMLParser
 from base64 import b64decode
 from xml.etree import ElementTree as ET
 import sys
+import json
+import re
 
 hugo = Path(which(sys.argv[1])).resolve()
 
@@ -31,7 +33,7 @@ def check(root):
     if root.name == '_preview':
         assert not (root/'llms.txt').exists() and not list(root.rglob('*.md'))
     else:
-        assert 'href="/llms.txt">For Agents</a>' in homepage
+        assert 'href="/llms.txt" target="_blank" rel="noopener">For Agents</a>' in homepage
         index = (root/'llms.txt').read_text()
         for rel in ('index.md', 'personal/index.md', 'professional/index.md', 'feed.xml'):
             assert f'(https://harshsingh.dev/{rel})' in index
@@ -41,10 +43,42 @@ def check(root):
             if path.suffix == '.md':
                 link = '/' + path.relative_to(root).as_posix()
                 assert f'type="text/markdown" href="{link}"' in path.with_suffix('.html').read_text()
+    assert 'User-agent: *' in (root/'robots.txt').read_text()
+    if root.name == '_preview':
+        assert 'Disallow: /' in (root/'robots.txt').read_text()
+    else:
+        assert 'Sitemap: https://harshsingh.dev/sitemap.xml' in (root/'robots.txt').read_text()
+        ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+        urls = {node.text for node in ET.parse(root/'sitemap.xml').findall('s:url/s:loc', ns)}
+        expected = {'https://harshsingh.dev/' + (
+            '' if p == root/'index.html' else p.parent.relative_to(root).as_posix() + '/')
+            for p in root.rglob('index.html')}
+        assert urls == expected, (urls, expected)
+        for rel in ('/professional/', '/personal/'):
+            assert f'href="{rel}"' in homepage
+        for url in ('https://www.linkedin.com/in/harshs08/', 'https://github.com/harshs08',
+                    '/feed.xml', '/llms.txt'):
+            assert f'href="{url}" target="_blank"' in homepage
+        profile = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', homepage).group(1))
+        assert profile['@type'] == 'ProfilePage'
+        assert profile['mainEntity']['name'] == 'Harsh Singh'
+        assert profile['mainEntity']['jobTitle'] == 'Software engineer'
+        assert len(profile['mainEntity']['sameAs']) == 2
     for page in root.rglob('*.html'):
         parser = Links()
         parser.root, parser.page = root, page
-        parser.feed(page.read_text())
+        html = page.read_text()
+        parser.feed(html)
+        if root.name == '_preview':
+            assert 'content="noindex,nofollow"' in html
+            assert 'rel="canonical"' not in html and 'application/ld+json' not in html
+        else:
+            url = 'https://harshsingh.dev/' + ('' if page == root/'index.html'
+                  else page.parent.relative_to(root).as_posix() + '/')
+            assert f'rel="canonical" href="{url}"' in html
+            assert f'property="og:url" content="{url}"' in html
+            assert re.search(r'<meta name="description" content="[^"]+"', html)
+            assert 'noindex' not in html
     return [item.text for item in ET.parse(root/'feed.xml').findall('.//item/title')]
 
 for folder in ('_preview', '_site'):
@@ -94,7 +128,7 @@ with TemporaryDirectory() as tmp:
     ]:
         path = site/(name+'.md')
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(f'+++\ntitle = "{title}"\ndate = 2024-01-{day:02}\ndraft = {str(draft).lower()}\n+++\nA & B.\n\n<!-- editorial note -->\n\n**Full text**\n')
+        path.write_text(f'+++\ntitle = "{title}"\ndate = 2024-01-{day:02}\ndraft = {str(draft).lower()}\n+++\nA & B.\n\n<!-- editorial note -->\n\n**Full text**\n\n[External](https://example.com/) and [Internal](https://harshsingh.dev/professional/).\n')
     for preview in (False,True):
         config = 'hugo.toml,preview.toml' if preview else 'hugo.toml'
         run([hugo, '--config', config, '--quiet', '--panicOnWarning'],cwd=site,check=True)
@@ -124,5 +158,13 @@ with TemporaryDirectory() as tmp:
                 assert f'# {title}' in article and f'({url})' in article
                 assert 'A & B.' in article and '**Full text**' in article
                 assert 'editorial note' not in article and '+++' not in article
+                rendered = (root/slug/'index.html').read_text()
+                assert 'href="https://example.com/" target="_blank" rel="noopener noreferrer"' in rendered
+                assert 'href="https://harshsingh.dev/professional/">' in rendered
+                schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', rendered).group(1))
+                assert schema['@type'] == 'BlogPosting' and schema['headline'] == title
+                assert schema['url'] == url and schema['author']['name'] == 'Harsh Singh'
+                assert schema['datePublished'].startswith('2024-01-')
+                assert 'dateModified' in schema
             assert index.index('Compatibility') < index.index('API & security')
-print('Passed section, ordering, link, RSS, Markdown, domain and draft checks.')
+print('Passed section, ordering, link, RSS, Markdown, metadata, link targets, sitemap, domain and draft checks.')

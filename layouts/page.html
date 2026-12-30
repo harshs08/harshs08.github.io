@@ -4,5 +4,5 @@
     <p class="meta">{{ if partial "is-draft.html" . }}Draft · {{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time></p>
     {{ .Content }}
   </article>
-  <footer><a href="{{ "index.html" | relURL }}#{{ .Section }}">← {{ .CurrentSection.Title }}</a></footer>
+  <footer><a href="{{ if site.Params.preview }}{{ "index.html" | relURL }}{{ else }}{{ site.Home.RelPermalink }}{{ end }}#{{ .Section }}">← {{ .CurrentSection.Title }}</a></footer>
 {{ end }}

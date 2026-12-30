@@ -1,6 +1,7 @@
 +++
 title = "Professional"
 weight = 1
+description = "Notes on analytics services, API design, developer experience, security, AI agents, software factories, and software verification."
 +++
 
 I work on analytics services, focusing on API design, developer experience, and security. How do you make the safest way to use an API also the easiest?

@@ -2,6 +2,7 @@ baseURL = "https://harshsingh.dev/"
 title = "Harsh Singh"
 timeZone = "America/Los_Angeles"
 publishDir = "_site"
+enableRobotsTXT = true
 disableKinds = ["taxonomy", "term"]
 [outputs]
 home = ["html", "rss", "markdown", "llms"]

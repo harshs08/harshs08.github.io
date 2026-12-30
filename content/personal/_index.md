@@ -1,6 +1,7 @@
 +++
 title = "Personal"
 weight = 2
+description = "Writing about coffee, travel, life outside work, and Chapo, Harsh Singh’s senior cat."
 +++
 
 I like good coffee and exploring new places with my wife. Sometimes the best part of a trip is the place we find on the walk to somewhere else.
