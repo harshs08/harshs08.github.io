@@ -1,1 +1,121 @@
-Hello World
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Harsh Singh</title>
+  <link rel="canonical" href="https://harshsingh.dev/">
+  <link rel="alternate" type="application/rss+xml" title="Harsh Singh" href="/feed.xml">
+  <style>:root { color-scheme: light dark; --paper: #fffefa; --ink: #242422; --muted: #64645e; --link: #275778; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #191a1c; --ink: #eeeee8; --muted: #b2b2ab; --link: #a3c9e6; }
+}
+body {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 7vw, 5rem) 1.4rem;
+  color: var(--ink);
+  background: var(--paper);
+  font: 1.15rem/1.65 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+header, footer, nav, .posts li { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem 1.25rem; }
+header, .posts li { justify-content: space-between; }
+header, footer, nav, .meta { font: .94rem/1.55 system-ui, sans-serif; }
+header { margin-bottom: 2rem; }
+nav { gap: .3rem .65rem; margin: 1.25rem 0 2.4rem; }
+nav span { color: var(--muted); }
+section { scroll-margin-top: 1.5rem; }
+.profile { display: flow-root; }
+.portrait {
+  float: right;
+  width: clamp(5.25rem, 25vw, 8.75rem);
+  height: auto;
+  aspect-ratio: 1;
+  margin: .3rem 0 .6rem clamp(.85rem, 3vw, 1.5rem);
+  border-radius: .5rem;
+}
+section + section { border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); margin-top: 2rem; }
+section h2 { margin-top: 1.75rem; }
+@media (max-width: 30rem) {
+  nav { gap: .55rem .85rem; font-size: .88rem; }
+  nav span { display: none; }
+}
+footer { margin-top: 4rem; }
+a { color: var(--link); text-underline-offset: .19em; text-decoration-thickness: 1px; }
+a:hover, a:focus-visible { color: var(--ink); }
+footer a, .meta { color: var(--muted); font-size: .86rem; }
+h1, h2, h3 { line-height: 1.22; letter-spacing: -.025em; }
+h1 { font-size: clamp(1.7rem, 7.5vw, 2.25rem); font-weight: 500; margin: 0 0 1rem; }
+h2 { font-size: 1.42rem; margin: 2.7rem 0 .65rem; }
+p { margin: 0 0 1rem; }
+.posts { padding: 0; margin: 0; list-style: none; }
+.posts li { padding: .4rem 0; }
+article .meta { margin-bottom: 1.75rem; }
+pre, table { display: block; overflow-x: auto; }
+code { font-size: .88em; }
+img { max-width: 100%; }
+blockquote { margin: 1em 0; padding-left: 1em; border-left: 2px solid var(--muted); }
+</style>
+	<meta name="generator" content="Hugo 0.173.2">
+</head>
+<body>
+  
+  <main>
+  <h1>Harsh Singh</h1>
+  <p><em>Hello, World. Again.</em></p>
+<p>I’m Harsh, a software engineer with a tendency to go down rabbit holes. Sometimes it’s distributed systems. Sometimes it’s AI. Sometimes it’s a spreadsheet trying to answer a question that probably didn’t need a spreadsheet.</p>
+
+  <nav aria-label="Profile">
+    <a href="#professional">Professional</a> <span aria-hidden="true">/</span> <a href="#personal">Personal</a> <span aria-hidden="true">/</span> 
+    <a href="https://www.linkedin.com/in/harshs08/">LinkedIn</a> <span aria-hidden="true">/</span>
+    <a href="https://github.com/harshs08">GitHub</a> <span aria-hidden="true">/</span>
+    <a href="/feed.xml">RSS</a>
+  </nav>
+  
+    <section id="professional">
+      <h2>Professional</h2>
+      <div class="profile">
+  
+  
+  
+  
+    
+    
+    
+    <img class="portrait" src="/images/harsh.webp" width="140" height="140" alt="Harsh Singh">
+  
+  <p>I work on analytics services, focusing on API design, developer experience, and security. How do you make the safest way to use an API also the easiest?</p>
+<p>I’m still learning about AI. I’ve worked with agents and explored the idea of a software factory. I’m especially interested in bringing verification earlier into development. If an agent proposes changing an API response, can we tell which clients would break before it writes any code?</p>
+
+</div>
+
+      
+
+    </section>
+  
+    <section id="personal">
+      <h2>Personal</h2>
+      <div class="profile">
+  
+  
+  
+  
+    
+    
+    
+    <img class="portrait" src="/images/chapo.webp" width="140" height="140" alt="Chapo">
+  
+  <p>I like good coffee and exploring new places with my wife. Sometimes the best part of a trip is the place we find on the walk to somewhere else.</p>
+<p>I also live with Chapo, a very moody senior cat. She keeps me humble.</p>
+<p>This is where I write about life outside work, things I’m still figuring out, and the occasional change of mind.</p>
+
+</div>
+
+      
+
+    </section>
+  
+</main>
+</body>
+</html>
