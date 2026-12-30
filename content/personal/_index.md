@@ -1,4 +1,7 @@
-# Personal
++++
+title = "Personal"
+weight = 2
++++
 
 I like good coffee and exploring new places with my wife. Sometimes the best part of a trip is the place we find on the walk to somewhere else.
 

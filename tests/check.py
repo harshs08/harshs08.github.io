@@ -1,0 +1,128 @@
+"""Exercise both builds in a disposable site so tests never publish actual drafts."""
+from pathlib import Path
+from shutil import copytree, copy, which
+from subprocess import run
+from tempfile import TemporaryDirectory
+from html.parser import HTMLParser
+from base64 import b64decode
+from xml.etree import ElementTree as ET
+import sys
+
+hugo = Path(which(sys.argv[1])).resolve()
+
+class Links(HTMLParser):
+    def handle_starttag(self, tag, attrs):
+        href = dict(attrs).get('href', '')
+        if not href or href.startswith(('https:', 'http:', 'mailto:')):
+            return
+        path, _, anchor = href.partition('#')
+        target = (self.root / path[1:] if path.startswith('/') else
+                  self.page.parent / path if path else self.page)
+        if target.is_dir():
+            target = target / 'index.html'
+        assert target.is_file(), (self.page, href)
+        if anchor:
+            assert f'id="{anchor}"' in target.read_text(), (self.page, href)
+
+def check(root):
+    homepage = (root/'index.html').read_text()
+    assert homepage.index('id="professional"') < homepage.index('id="personal"')
+    assert (root/'CNAME').read_text().strip() == 'harshsingh.dev'
+    if root.name == '_preview':
+        assert not (root/'llms.txt').exists() and not list(root.rglob('*.md'))
+    else:
+        assert 'href="/llms.txt">For Agents</a>' in homepage
+        index = (root/'llms.txt').read_text()
+        for rel in ('index.md', 'personal/index.md', 'professional/index.md', 'feed.xml'):
+            assert f'(https://harshsingh.dev/{rel})' in index
+        for path in [root/'llms.txt', *root.rglob('*.md')]:
+            body = path.read_text()
+            assert 'data:image/' not in body and '/images/' not in body and '<!--' not in body
+            if path.suffix == '.md':
+                link = '/' + path.relative_to(root).as_posix()
+                assert f'type="text/markdown" href="{link}"' in path.with_suffix('.html').read_text()
+    for page in root.rglob('*.html'):
+        parser = Links()
+        parser.root, parser.page = root, page
+        parser.feed(page.read_text())
+    return [item.text for item in ET.parse(root/'feed.xml').findall('.//item/title')]
+
+for folder in ('_preview', '_site'):
+    check(Path(folder))
+
+class Portraits(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.images = {}
+
+    def handle_starttag(self, tag, attrs):
+        attr = dict(attrs)
+        if tag == 'img' and attr.get('class') == 'portrait':
+            prefix = 'data:image/webp;base64,'
+            assert attr['src'].startswith(prefix), 'Preview must embed local photos'
+            self.images[attr['alt']] = b64decode(attr['src'][len(prefix):], validate=True)
+
+for section, alt, filename in [('professional', 'Harsh Singh', 'harsh.webp'), ('personal', 'Chapo', 'chapo.webp')]:
+    photo = Path('static/images') / filename
+    assert (Path('_site/images') / filename).read_bytes() == photo.read_bytes()
+    for page in (Path('index.html'), Path(section) / 'index.html'):
+        parser = Portraits()
+        parser.feed((Path('_preview') / page).read_text())
+        assert parser.images.get(alt) == photo.read_bytes(), 'Incorrect embedded portrait'
+        html = (Path('_site') / page).read_text()
+        assert f'src="/images/{filename}"' in html and f'alt="{alt}"' in html
+assert {p.name for p in Path('_site/images').iterdir()} == {'harsh.webp', 'chapo.webp'}
+for page in Path('_site').rglob('*.html'):
+    assert 'data:image/' not in page.read_text() and 'local-photos/' not in page.read_text()
+
+with TemporaryDirectory() as tmp:
+    site = Path(tmp)
+    for d in ('assets', 'layouts', 'static'):
+        copytree(d, site/d)
+    for cfg in ('hugo.toml', 'preview.toml'):
+        copy(cfg, site/cfg)
+    for path in Path('content').rglob('_index.md'):
+        (site/path).parent.mkdir(parents=True, exist_ok=True)
+        copy(path, site/path)
+    for name, title, day, draft in [
+        ('content/professional/first', 'API & security', 1, False),
+        ('content/professional/second', 'Compatibility', 3, False),
+        ('content/personal/coffee', 'Coffee', 2, False),
+        ('drafts/personal/missing-flag', 'PrivateNote', 4, False),
+        ('drafts/professional/test', 'PrivateEssay', 5, True),
+        ('content/personal/hidden', 'PrivateFlag', 6, True),
+    ]:
+        path = site/(name+'.md')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f'+++\ntitle = "{title}"\ndate = 2024-01-{day:02}\ndraft = {str(draft).lower()}\n+++\nA & B.\n\n<!-- editorial note -->\n\n**Full text**\n')
+    for preview in (False,True):
+        config = 'hugo.toml,preview.toml' if preview else 'hugo.toml'
+        run([hugo, '--config', config, '--quiet', '--panicOnWarning'],cwd=site,check=True)
+        root = site/('_preview' if preview else '_site')
+        titles = check(root)
+        home = (root/'index.html').read_text()
+        work, life = home.split('id="personal"')
+        assert work.index('Compatibility') < work.index('API &amp; security')
+        assert 'Coffee' in life and 'Coffee' not in work
+        assert ('PrivateEssay' in work) == preview
+        assert ('PrivateNote' in life) == preview
+        assert ('PrivateFlag' in life) == preview
+        assert titles == ['Compatibility', 'Coffee', 'API & security'], titles
+        if not preview:
+            assert not any('Private' in p.read_text() for p in root.rglob('*')
+                           if p.suffix in ('.html', '.xml', '.md', '.txt'))
+            assert len(list(root.rglob('*.md'))) == 6
+            index = (root/'llms.txt').read_text()
+            for slug, title in [('professional/first', 'API & security'),
+                                ('professional/second', 'Compatibility'),
+                                ('personal/coffee', 'Coffee')]:
+                url = f'https://harshsingh.dev/{slug}/'
+                article = (root/slug/'index.md').read_text()
+                listing = (root/slug.split('/')[0]/'index.md').read_text()
+                link = f'[{title}]({url}index.md)'
+                assert link in index and link in listing
+                assert f'# {title}' in article and f'({url})' in article
+                assert 'A & B.' in article and '**Full text**' in article
+                assert 'editorial note' not in article and '+++' not in article
+            assert index.index('Compatibility') < index.index('API & security')
+print('Passed section, ordering, link, RSS, Markdown, domain and draft checks.')

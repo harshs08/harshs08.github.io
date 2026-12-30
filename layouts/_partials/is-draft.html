@@ -1,0 +1,2 @@
+{{/* The preview also mounts ignored files that may not have front matter yet. */}}
+{{ return (or .Draft (and site.Params.preview (strings.Contains (path.Clean .File.Filename) "/drafts/"))) }}

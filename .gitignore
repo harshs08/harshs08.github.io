@@ -59,3 +59,20 @@ typings/
 
 # next.js build output
 .next
+
+# Private writing and generated output
+/local-photos/
+/drafts/
+/_preview/
+/_site/
+.DS_Store
+
+# Hugo and workspace tools
+/.tools/
+/.hugo_build.lock
+/resources/_gen/
+/public/
+/.workspace-local
+
+# Local writing workspace backup
+/.migration-backup/

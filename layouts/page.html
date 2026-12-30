@@ -1,0 +1,8 @@
+{{ define "main" }}
+  <article>
+    <h1>{{ .Title }}</h1>
+    <p class="meta">{{ if partial "is-draft.html" . }}Draft · {{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time></p>
+    {{ .Content }}
+  </article>
+  <footer><a href="{{ "index.html" | relURL }}#{{ .Section }}">← {{ .CurrentSection.Title }}</a></footer>
+{{ end }}

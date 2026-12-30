@@ -1,0 +1,16 @@
+baseURL = "https://harshsingh.dev/"
+title = "Harsh Singh"
+timeZone = "America/Los_Angeles"
+publishDir = "_site"
+disableKinds = ["taxonomy", "term"]
+[outputs]
+home = ["html", "rss", "markdown", "llms"]
+section = ["html", "markdown"]
+page = ["html", "markdown"]
+[outputFormats.rss]
+baseName = "feed"
+[outputFormats.llms]
+mediaType = "text/plain"
+baseName = "llms"
+isPlainText = true
+notAlternative = true

@@ -1,0 +1,15 @@
+<div class="profile">
+  {{ $images := dict "professional" "harsh.webp" "personal" "chapo.webp" }}
+  {{ $alt := dict "professional" "Harsh Singh" "personal" "Chapo" }}
+  {{ $section := .Section }}
+  {{ with index $images $section }}
+    {{ $path := printf "images/%s" . }}
+    {{ $src := relURL $path }}
+    {{ if site.Params.preview }}
+      {{/* Keep the local preview usable when opened as a standalone file. */}}
+      {{ $src = printf "data:image/webp;base64,%s" (os.ReadFile (printf "static/%s" $path) | base64Encode) }}
+    {{ end }}
+    <img class="portrait" src="{{ $src | safeURL }}" width="140" height="140" alt="{{ index $alt $section }}">
+  {{ end }}
+  {{ .Content }}
+</div>

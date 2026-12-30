@@ -1,0 +1,2 @@
+{{- /* Omit private HTML comments and Hugo's summary divider. */ -}}
+{{- .RawContent | replaceRE "(?s)<!--.*?-->" "" | strings.TrimSpace -}}

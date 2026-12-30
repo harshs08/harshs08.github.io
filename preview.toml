@@ -1,0 +1,19 @@
+disableKinds = ["taxonomy", "term", "sitemap"]
+publishDir = "_preview"
+buildDrafts = true
+uglyURLs = true
+relativeURLs = true
+[params]
+preview = true
+[[module.mounts]]
+source = "content"
+target = "content"
+[[module.mounts]]
+source = "drafts"
+target = "content"
+
+# Only production emits the Markdown used by agents.
+[outputs]
+home = ["html", "rss"]
+section = ["html"]
+page = ["html"]
