@@ -1,6 +1,6 @@
 {{- $title := printf "%s · %s" .Title site.Title -}}
 {{- if .IsHome -}}
-  {{- $title = printf "%s · Software engineer" site.Title -}}
+  {{- $title = printf "%s · Senior software engineer" site.Title -}}
 {{- end -}}
 <title>{{ $title }}</title>
 {{ if site.Params.preview -}}
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary">
 {{- $person := dict "@type" "Person" "@id" (printf "%s#person" site.Home.Permalink) "name" site.Title "url" site.Home.Permalink -}}
 {{ if .IsHome -}}
-  {{- $person = merge $person (dict "jobTitle" "Software engineer" "description" $description "sameAs" (slice "https://www.linkedin.com/in/harshs08/" "https://github.com/harshs08")) -}}
+  {{- $person = merge $person (dict "jobTitle" "Senior software engineer" "description" $description "sameAs" (slice "https://www.linkedin.com/in/harshs08/" "https://github.com/harshs08")) -}}
   {{- $profile := dict "@context" "https://schema.org" "@type" "ProfilePage" "url" .Permalink "mainEntity" $person -}}
 <script type="application/ld+json">{{ $profile | jsonify | safeJS }}</script>
 {{ else if .IsPage -}}

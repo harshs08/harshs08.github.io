@@ -18,6 +18,10 @@ draft = false
 
 When ready to publish, move the file to the corresponding section in `content/` and set `draft = false`. Everything tracked in this repository, including Git history, is public. Keep private writing and original photos outside tracked paths.
 
+## Resume
+
+Replace `static/resume/Harsh_Singh_Resume.pdf` and `static/resume/Harsh_Singh_Resume.md` together when updating the resume. The homepage links to the PDF, and `llms.txt` links to both formats. Both files are public.
+
 ## Preview and test
 
 Install Hugo 0.173.2, Make and Python 3. A local Hugo executable in `.tools/hugo` is used automatically if present.

@@ -28,19 +28,24 @@ class Links(HTMLParser):
 
 def check(root):
     homepage = (root/'index.html').read_text()
-    assert homepage.index('id="professional"') < homepage.index('id="personal"')
+    assert homepage.index('id="professional"') < homepage.index('id="resume"') < homepage.index('id="personal"')
+    assert 'Senior software engineer' in homepage or 'senior software engineer' in homepage
+    for ext in ('pdf', 'md'):
+        rel = Path('resume') / f'Harsh_Singh_Resume.{ext}'
+        assert (root/rel).read_bytes() == (Path('static')/rel).read_bytes()
+    assert 'Harsh_Singh_Resume.pdf' in homepage
     assert (root/'CNAME').read_text().strip() == 'harshsingh.dev'
     if root.name == '_preview':
-        assert not (root/'llms.txt').exists() and not list(root.rglob('*.md'))
+        assert not (root/'llms.txt').exists() and list(root.rglob('*.md')) == [root/'resume/Harsh_Singh_Resume.md']
     else:
         assert 'href="/llms.txt" target="_blank" rel="noopener">For Agents</a>' in homepage
         index = (root/'llms.txt').read_text()
-        for rel in ('index.md', 'personal/index.md', 'professional/index.md', 'feed.xml'):
+        for rel in ('index.md', 'personal/index.md', 'professional/index.md', 'resume/Harsh_Singh_Resume.md', 'resume/Harsh_Singh_Resume.pdf', 'feed.xml'):
             assert f'(https://harshsingh.dev/{rel})' in index
         for path in [root/'llms.txt', *root.rglob('*.md')]:
             body = path.read_text()
             assert 'data:image/' not in body and '/images/' not in body and '<!--' not in body
-            if path.suffix == '.md':
+            if path.suffix == '.md' and path.name != 'Harsh_Singh_Resume.md':
                 link = '/' + path.relative_to(root).as_posix()
                 assert f'type="text/markdown" href="{link}"' in path.with_suffix('.html').read_text()
     assert 'User-agent: *' in (root/'robots.txt').read_text()
@@ -54,7 +59,7 @@ def check(root):
             '' if p == root/'index.html' else p.parent.relative_to(root).as_posix() + '/')
             for p in root.rglob('index.html')}
         assert urls == expected, (urls, expected)
-        for rel in ('/professional/', '/personal/'):
+        for rel in ('/professional/', '/resume/', '/personal/'):
             assert f'href="{rel}"' in homepage
         for url in ('https://www.linkedin.com/in/harshs08/', 'https://github.com/harshs08',
                     '/feed.xml', '/llms.txt'):
@@ -62,7 +67,7 @@ def check(root):
         profile = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', homepage).group(1))
         assert profile['@type'] == 'ProfilePage'
         assert profile['mainEntity']['name'] == 'Harsh Singh'
-        assert profile['mainEntity']['jobTitle'] == 'Software engineer'
+        assert profile['mainEntity']['jobTitle'] == 'Senior software engineer'
         assert len(profile['mainEntity']['sameAs']) == 2
     for page in root.rglob('*.html'):
         parser = Links()
@@ -145,7 +150,7 @@ with TemporaryDirectory() as tmp:
         if not preview:
             assert not any('Private' in p.read_text() for p in root.rglob('*')
                            if p.suffix in ('.html', '.xml', '.md', '.txt'))
-            assert len(list(root.rglob('*.md'))) == 6
+            assert len(list(root.rglob('*.md'))) == 8
             index = (root/'llms.txt').read_text()
             for slug, title in [('professional/first', 'API & security'),
                                 ('professional/second', 'Compatibility'),

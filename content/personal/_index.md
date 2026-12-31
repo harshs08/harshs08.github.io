@@ -1,6 +1,6 @@
 +++
 title = "Personal"
-weight = 2
+weight = 3
 description = "Writing about coffee, travel, life outside work, and Chapo, Harsh Singh’s very moody cat."
 +++
 
