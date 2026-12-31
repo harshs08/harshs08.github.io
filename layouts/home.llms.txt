@@ -5,10 +5,9 @@
 ## About
 
 - [Introduction]({{ (.OutputFormats.Get "markdown").Permalink }})
-{{ range where site.Sections.ByWeight "Section" "ne" "resume" -}}
+{{ range site.Sections.ByWeight -}}
 - [{{ .Title }}]({{ (.OutputFormats.Get "markdown").Permalink }})
-{{ end -}}
-
+{{ end }}
 ## Resume
 
 - [Resume (Markdown)]({{ "resume/Harsh_Singh_Resume.md" | absURL }})

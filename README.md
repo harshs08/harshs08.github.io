@@ -20,7 +20,7 @@ When ready to publish, move the file to the corresponding section in `content/` 
 
 ## Resume
 
-Replace `static/resume/Harsh_Singh_Resume.pdf` and `static/resume/Harsh_Singh_Resume.md` together when updating the resume. The homepage links to the PDF, and `llms.txt` links to both formats. Both files are public.
+Replace `static/resume/Harsh_Singh_Resume.pdf` and `static/resume/Harsh_Singh_Resume.md` together when updating the resume. The homepage navigation links to the PDF, and `llms.txt` links to both formats. Both files are public.
 
 ## Preview and test
 

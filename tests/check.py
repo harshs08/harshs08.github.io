@@ -28,7 +28,11 @@ class Links(HTMLParser):
 
 def check(root):
     homepage = (root/'index.html').read_text()
-    assert homepage.index('id="professional"') < homepage.index('id="resume"') < homepage.index('id="personal"')
+    assert homepage.index('id="professional"') < homepage.index('id="personal"')
+    assert 'id="resume"' not in homepage and 'href="#resume"' not in homepage
+    nav = re.search(r'<nav aria-label="Profile">(.*?)</nav>', homepage, re.S).group(1)
+    assert re.search(r'>LinkedIn</a>\s*<span[^>]*>/</span>\s*<a href="[^"]*resume/Harsh_Singh_Resume\.pdf"[^>]*>Resume</a>', nav)
+    assert not (root/'resume/index.html').exists()
     assert 'Senior software engineer' in homepage or 'senior software engineer' in homepage
     for ext in ('pdf', 'md'):
         rel = Path('resume') / f'Harsh_Singh_Resume.{ext}'
@@ -40,6 +44,7 @@ def check(root):
     else:
         assert 'href="/llms.txt" target="_blank" rel="noopener">For Agents</a>' in homepage
         index = (root/'llms.txt').read_text()
+        assert '\n\n## Resume\n' in index
         for rel in ('index.md', 'personal/index.md', 'professional/index.md', 'resume/Harsh_Singh_Resume.md', 'resume/Harsh_Singh_Resume.pdf', 'feed.xml'):
             assert f'(https://harshsingh.dev/{rel})' in index
         for path in [root/'llms.txt', *root.rglob('*.md')]:
@@ -59,7 +64,7 @@ def check(root):
             '' if p == root/'index.html' else p.parent.relative_to(root).as_posix() + '/')
             for p in root.rglob('index.html')}
         assert urls == expected, (urls, expected)
-        for rel in ('/professional/', '/resume/', '/personal/'):
+        for rel in ('/professional/', '/personal/'):
             assert f'href="{rel}"' in homepage
         for url in ('https://www.linkedin.com/in/harshs08/', 'https://github.com/harshs08',
                     '/feed.xml', '/llms.txt'):
@@ -150,7 +155,7 @@ with TemporaryDirectory() as tmp:
         if not preview:
             assert not any('Private' in p.read_text() for p in root.rglob('*')
                            if p.suffix in ('.html', '.xml', '.md', '.txt'))
-            assert len(list(root.rglob('*.md'))) == 8
+            assert len(list(root.rglob('*.md'))) == 7
             index = (root/'llms.txt').read_text()
             for slug, title in [('professional/first', 'API & security'),
                                 ('professional/second', 'Compatibility'),

@@ -4,6 +4,7 @@
   <nav aria-label="Profile">
     {{ range site.Sections.ByWeight }}<a href="#{{ .Section }}">{{ .Title }}</a> <span aria-hidden="true">/</span> {{ end }}
     <a href="https://www.linkedin.com/in/harshs08/" target="_blank" rel="me noopener noreferrer">LinkedIn</a> <span aria-hidden="true">/</span>
+    <a href="{{ "resume/Harsh_Singh_Resume.pdf" | relURL }}" target="_blank" rel="noopener">Resume</a> <span aria-hidden="true">/</span>
     <a href="https://github.com/harshs08" target="_blank" rel="me noopener noreferrer">GitHub</a> <span aria-hidden="true">/</span>
     <a href="{{ "feed.xml" | relURL }}" target="_blank" rel="noopener">RSS</a> <span aria-hidden="true">/</span>
     <a href="{{ if site.Params.preview }}{{ "llms.txt" | absURL }}{{ else }}{{ "llms.txt" | relURL }}{{ end }}" target="_blank" rel="noopener">For Agents</a>
